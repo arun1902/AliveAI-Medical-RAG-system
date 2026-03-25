@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime artifacts
+chroma_db/
+models/
+ingest.log
+
+# Local datasets (reproducible via scripts)
+data/*.jsonl
+data/*.csv
+!data/.gitkeep
+
+# Environment files
+.env
+.venv/
+venv/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

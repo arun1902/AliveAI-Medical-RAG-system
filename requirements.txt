@@ -1,0 +1,11 @@
+chromadb
+sentence-transformers
+datasets
+transformers
+fastapi
+uvicorn
+ollama
+pydantic
+python-dotenv
+huggingface_hub
+Pillow
