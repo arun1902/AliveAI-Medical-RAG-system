@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import sqlite3
 from pathlib import Path
+from dotenv import load_dotenv
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -13,11 +14,21 @@ from app.agent.kb_retrieval import validate_similarity
 from app.db.chroma_client import get_collection
 from app.nlp.nlp_service import NLPService
 
-
+load_dotenv()
 app = FastAPI(title="AliveAI Medical RAG Chatbot")
 
 SESSION_AGENTS: dict[str, HealthAgent] = {}
 DEFAULT_MODEL = os.getenv("ALIVEAI_HEALTH_MODEL", "llama3.2:3b")
+
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL",
+    "BAAI/bge-base-en-v1.5"
+)
+
+NLP_MODEL = os.getenv(
+    "NLP_MODEL",
+    "sentence-transformers/all-MiniLM-L6-v2"
+)
 
 
 class ChatRequest(BaseModel):
@@ -33,8 +44,13 @@ def get_agent(session_id: str) -> HealthAgent:
 
 @app.on_event("startup")
 async def startup_event() -> None:
-    NLPService()
-    KBEmbeddingService().load_model()
+    print("Loading NLP model...")
+    NLPService(model_name=NLP_MODEL)
+
+    print("Loading embedding model...")
+    embedding_service = KBEmbeddingService(model_name=EMBEDDING_MODEL)
+    embedding_service.load_model()
+
     print("All models loaded. Ready.")
 
 

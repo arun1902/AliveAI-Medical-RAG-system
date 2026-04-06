@@ -115,14 +115,22 @@ def main() -> None:
             answer = row.get("answer", "")
             qtype = row.get("qtype", "")
 
-            detected_disease = detect_disease(question)
-            content = f"{qtype.title()}: {answer}"
-            chunks = chunk_text(content)
-            document_id = hashlib.md5(question.encode()).hexdigest()[:12]
+            combined_text = question + " " + answer
+            detected_disease = detect_disease(combined_text)
 
+            if not answer:
+                continue
+            
+            content = f"{detected_disease.replace('_',' ').title()} {qtype.title()}: {answer}".strip()
+            chunks = chunk_text(content)
+            
+            if not chunks:
+                chunks = [content]
+                
+            base_id = hashlib.md5(question.strip().lower().encode()).hexdigest()[:12]
+            
             for chunk_idx, chunk in enumerate(chunks):
-                uid = hashlib.md5(f"{question}_{chunk_idx}".encode()).hexdigest()[:12]
-                chunk_id = f"{uid}_chunk_{chunk_idx:03d}"
+                chunk_id = f"{base_id}_chunk_{chunk_idx:03d}"
                 record = {
                     "id": chunk_id,
                     "content": chunk,
@@ -130,7 +138,7 @@ def main() -> None:
                         "disease_id": detected_disease,
                         "topic": qtype,
                         "source": "MedQuAD",
-                        "document_id": document_id,
+                        "document_id": base_id,
                         "chunk_index": chunk_idx,
                         "scraped_at": SCRAPED_AT,
                     },

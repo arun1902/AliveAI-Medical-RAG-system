@@ -26,3 +26,10 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+#models and chroma db are large and can be recreated, so we ignore them
+models/
+chroma_db/
+.env
+__pycache__/
+*.pyc
