@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from threading import Lock
 
@@ -64,7 +65,10 @@ class NLPService:
     _instance: "NLPService | None" = None
     _instance_lock = Lock()
     _model_lock = Lock()
-    _model_name = "sentence-transformers/all-MiniLM-L6-v2"
+    _model_name = os.getenv(
+    "NLP_MODEL",
+    "sentence-transformers/all-MiniLM-L6-v2"
+    )
     _local_model_dir = (
         Path(__file__).resolve().parents[2] / "models" / "sentence-transformers__all-MiniLM-L6-v2"
     )
@@ -95,11 +99,7 @@ class NLPService:
         if self._model is None:
             with self._model_lock:
                 if self._model is None:
-                    model_source = (
-                        str(self._local_model_dir)
-                        if self._local_model_dir.exists()
-                        else self._model_name
-                    )
+                    model_source = self._model_name
                     self._model = SentenceTransformer(model_source)
                     print(f"NLP routing model loaded: {self._model_name}")
         return self._model

@@ -45,10 +45,10 @@ def get_agent(session_id: str) -> HealthAgent:
 @app.on_event("startup")
 async def startup_event() -> None:
     print("Loading NLP model...")
-    NLPService(model_name=NLP_MODEL)
+    NLPService()
 
     print("Loading embedding model...")
-    embedding_service = KBEmbeddingService(model_name=EMBEDDING_MODEL)
+    embedding_service = KBEmbeddingService()
     embedding_service.load_model()
 
     print("All models loaded. Ready.")

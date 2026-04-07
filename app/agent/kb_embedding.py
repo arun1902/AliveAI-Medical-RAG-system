@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from threading import Lock
 
@@ -10,7 +11,10 @@ class KBEmbeddingService:
     _instance: "KBEmbeddingService | None" = None
     _instance_lock = Lock()
     _model_lock = Lock()
-    _model_name = "BAAI/bge-base-en-v1.5"
+    _model_name = os.getenv(
+    "EMBEDDING_MODEL",
+    "BAAI/bge-base-en-v1.5"
+)
     _local_model_dir = Path(__file__).resolve().parents[2] / "models" / "BAAI__bge-base-en-v1.5"
     _medical_prefix = "Medical text: "
 
@@ -26,11 +30,7 @@ class KBEmbeddingService:
         if self._model is None:
             with self._model_lock:
                 if self._model is None:
-                    model_source = (
-                        str(self._local_model_dir)
-                        if self._local_model_dir.exists()
-                        else self._model_name
-                    )
+                    model_source = self._model_name
                     self._model = SentenceTransformer(model_source)
                     print(f"KB Embedding model loaded: {self._model_name}")
         return self._model
